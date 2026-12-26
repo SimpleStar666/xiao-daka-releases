@@ -1,0 +1,73 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish release & deploy PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check release artifacts
+        id: check
+        run: |
+          if [ -f latest/version.json ] && [ -f latest/xiao-daka.apk ] && [ -d latest/dist ]; then
+            VERSION=$(python3 -c "import json;print(json.load(open('latest/version.json'))['version'])")
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "Found release artifacts: v$VERSION"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No release artifacts in latest/, skip publishing."
+          fi
+
+      - name: Publish versioned release (v${{ steps.check.outputs.version }})
+        if: steps.check.outputs.ready == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.check.outputs.version }}
+          name: 小打卡 v${{ steps.check.outputs.version }}
+          body_path: latest/release-notes.md
+          files: latest/xiao-daka.apk
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+
+      - name: Update android-latest release (legacy download link)
+        if: steps.check.outputs.ready == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Android APK Latest
+          body: |
+            最新 Android 安装包（随源码仓库 main 分支自动更新）。
+
+            当前版本：v${{ steps.check.outputs.version }}
+            发布页：https://github.com/${{ github.repository }}/releases/tag/v${{ steps.check.outputs.version }}
+
+            <!-- app-version: ${{ steps.check.outputs.version }} -->
+          files: latest/xiao-daka.apk
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+
+      - name: Deploy PWA to GitHub Pages
+        if: steps.check.outputs.ready == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./latest/dist
+          publish_branch: gh-pages
+          force_orphan: true
