@@ -1,10 +1,11 @@
-### 小打卡 v3.2.3
+### 小打卡 v3.2.4
 
-**减小安装包体积**：离线语音识别的原生库改为压缩打包，APK 从约 48MB 降到约 34MB，首次手动下载更快。
+**更新下载优先走加速镜像**：离线语音版 APK 约 32MB，调整多线路顺序让应用内更新更快。
 
 ### 改进
 
-- 开启 `packaging.jniLibs.useLegacyPackaging = true`，`libonnxruntime.so` / `libsherpa-onnx-jni.so` 在 APK 内以压缩形式存放，安装时由系统解压到应用目录，离线语音功能完全不变
-- 其余功能与 3.2.2 一致（内置离线中文语音识别、实时转写、无标点多习惯拆分）
+- `buildApkMirrorUrls` 线路顺序调整为：`gh-proxy.com` 加速镜像 → GitHub Pages 版本专属文件 → Pages 固定文件 → `ghproxy.net` 镜像 → jsDelivr → GitHub Release 原地址
+- 原顺序先走 Pages（实测约 27KB/s），大体积 APK 下载很慢；现在优先尝试更快的镜像，连接失败/超时会自动切到 Pages 等后续线路，下载完成仍校验包名、版本号与 APK 签名
+- 同步更新多线路单元测试与文档说明
 
-<!-- app-version: 3.2.3 -->
+<!-- app-version: 3.2.4 -->
