@@ -1,11 +1,12 @@
-### 小打卡 v3.2.4
+### 小打卡 v3.2.5
 
-**更新下载优先走加速镜像**：离线语音版 APK 约 32MB，调整多线路顺序让应用内更新更快。
+**应用内更新提速**：从单连接逐条线路下载改为多线路并发分块下载，30MB 级安装包不再需要等十多分钟。
 
 ### 改进
 
-- `buildApkMirrorUrls` 线路顺序调整为：`gh-proxy.com` 加速镜像 → GitHub Pages 版本专属文件 → Pages 固定文件 → `ghproxy.net` 镜像 → jsDelivr → GitHub Release 原地址
-- 原顺序先走 Pages（实测约 27KB/s），大体积 APK 下载很慢；现在优先尝试更快的镜像，连接失败/超时会自动切到 Pages 等后续线路，下载完成仍校验包名、版本号与 APK 签名
-- 同步更新多线路单元测试与文档说明
+- **多线路并发分块下载**：新增 `FastApkDownloader`，把 APK 切成 256KB 小块，最多 24 个连接同时从全部加速镜像（`gh-proxy.com`、`gh-proxy.org`、`fastgit.cc`、`xsadwsd.kdns.fr`、`github.ednovas.xyz`、`tvv.tw` 等）与 Pages 拉取；单条线路慢或超时只会重试当前小块，不再拖住整体进度
+- **实测速度**：33MB 的 v3.2.4 安装包在本机完整下载并合并校验通过，约 35 秒完成；旧版单连接约需数分钟到十多分钟
+- **完整性校验**：发布流程把 APK 大小与 SHA-256 写入 Pages `version.json`，下载完成后校验 SHA-256、包名、版本号与签名；并发下载异常时自动回退旧的逐条线路串行下载
+- 更新弹窗文案同步改为多线路并发下载说明
 
-<!-- app-version: 3.2.4 -->
+<!-- app-version: 3.2.5 -->
