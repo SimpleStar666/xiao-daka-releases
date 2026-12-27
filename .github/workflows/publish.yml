@@ -63,6 +63,13 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
 
+      - name: Add APK to Pages mirror
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          cp latest/xiao-daka.apk latest/dist/xiao-daka.apk
+          cp latest/xiao-daka.apk "latest/dist/xiao-daka-${{ steps.check.outputs.version }}.apk"
+          ls -lh latest/dist/xiao-daka*.apk
+
       - name: Deploy PWA to GitHub Pages
         if: steps.check.outputs.ready == 'true'
         uses: peaceiris/actions-gh-pages@v4
